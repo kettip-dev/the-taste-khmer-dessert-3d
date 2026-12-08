@@ -18,7 +18,7 @@ import {
   Language,
   PlatterPreset,
 } from '../types';
-import { DessertThumbnail } from './DessertThumbnail';
+import { ContainerThumbnail, DessertThumbnail } from './DessertThumbnail';
 
 interface BuilderSidebarProps {
   lang: Language;
@@ -93,13 +93,7 @@ export const BuilderSidebar: React.FC<BuilderSidebarProps> = ({
                       : 'border-[#E8DCE4] bg-white hover:border-[#3FA334]'
                   }`}
                 >
-                  <span
-                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border-2 shadow-inner"
-                    style={{
-                      backgroundColor: opt.swatchColor,
-                      borderColor: opt.trimColor,
-                    }}
-                  />
+                  <ContainerThumbnail id={opt.id} className="h-11 w-11" />
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center justify-between gap-2">
                       <span className="truncate text-xs font-semibold text-[#2B1B26]">

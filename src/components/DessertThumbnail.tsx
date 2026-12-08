@@ -1,5 +1,5 @@
 import React from 'react';
-import { DessertId } from '../types';
+import { ContainerTypeId, DessertId } from '../types';
 
 interface DessertThumbnailProps {
   id: DessertId;
@@ -297,6 +297,89 @@ export const DessertThumbnail: React.FC<DessertThumbnailProps> = ({
                 strokeLinecap="round"
               />
             ))}
+          </g>
+        )}
+      </svg>
+    </div>
+  );
+};
+
+interface ContainerThumbnailProps {
+  id: ContainerTypeId;
+  className?: string;
+}
+
+/**
+ * Custom top-down boutique illustrations for the 3 platter shapes
+ * (Round Leaf-Crown, Heart Leaf-Crown, and Royal Gold Gift Box).
+ */
+export const ContainerThumbnail: React.FC<ContainerThumbnailProps> = ({
+  id,
+  className = 'h-11 w-11',
+}) => {
+  return (
+    <div
+      className={`relative flex shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[#E8DCE4] bg-gradient-to-br from-[#FCF9FB] to-[#F2E9F0] shadow-inner ${className}`}
+    >
+      <svg viewBox="0 0 64 64" className="h-10 w-10" aria-hidden="true">
+        {id === 'round-crown' && (
+          <g>
+            {/* Outer blush-pink ceremonial rim with gold border */}
+            <circle cx="32" cy="32" r="24" fill="#E6B4C0" stroke="#D4AF5A" strokeWidth="1.6" />
+            {/* Folded banana-leaf crown points around circle */}
+            {Array.from({ length: 16 }).map((_, i) => (
+              <polygon
+                key={i}
+                points="32,7 35.8,14 28.2,14"
+                fill="#1D4B26"
+                transform={`rotate(${i * 22.5} 32 32)`}
+              />
+            ))}
+            {/* Fresh emerald banana-leaf center */}
+            <circle cx="32" cy="32" r="18" fill="#2D6A37" stroke="#22522A" strokeWidth="1" />
+            {/* Subtle leaf midrib */}
+            <line x1="17" y1="32" x2="47" y2="32" stroke="#42874C" strokeWidth="1.2" opacity="0.65" />
+          </g>
+        )}
+
+        {id === 'heart-crown' && (
+          <g>
+            {/* Outer cream-gold heart silhouette */}
+            <path
+              d="M32 54 C14 42, 8 30, 10 21 C12 13, 22 10, 29 17 L32 20 L35 17 C42 10, 52 13, 54 21 C56 30, 50 42, 32 54 Z"
+              fill="#1E4D27"
+              stroke="#D8B15B"
+              strokeWidth="2"
+            />
+            {/* Inner emerald banana-leaf heart */}
+            <path
+              d="M32 49 C18 39, 13 29, 15 22 C16.5 16.5, 23 14.5, 29 20 L32 23 L35 20 C41 14.5, 47.5 16.5, 49 22 C51 29, 46 39, 32 49 Z"
+              fill="#2E6B38"
+            />
+            {/* Tiny golden bow at bottom tip */}
+            <circle cx="32" cy="54" r="2.6" fill="#D8B15B" />
+            <ellipse cx="27.5" cy="54.5" rx="3.4" ry="1.8" fill="#E7C675" transform="rotate(-15 27.5 54.5)" />
+            <ellipse cx="36.5" cy="54.5" rx="3.4" ry="1.8" fill="#E7C675" transform="rotate(15 36.5 54.5)" />
+          </g>
+        )}
+
+        {id === 'luxury-box' && (
+          <g>
+            {/* Deep royal-emerald gift box with brushed gold frame */}
+            <rect
+              x="11"
+              y="11"
+              width="42"
+              height="42"
+              rx="6"
+              fill="#16392B"
+              stroke="#D4AF5A"
+              strokeWidth="2.6"
+            />
+            <rect x="16" y="16" width="32" height="32" rx="3" fill="#1F4D3B" />
+            {/* Gold interior grid dividers */}
+            <line x1="32" y1="16" x2="32" y2="48" stroke="#D4AF5A" strokeWidth="1.5" />
+            <line x1="16" y1="32" x2="48" y2="32" stroke="#D4AF5A" strokeWidth="1.5" />
           </g>
         )}
       </svg>
