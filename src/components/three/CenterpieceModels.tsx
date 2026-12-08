@@ -201,17 +201,18 @@ export const Centerpiece3D: React.FC<Centerpiece3DProps> = ({
   }
 
   const liftY = containerId === 'heart-crown' ? 0.08 : 0.065;
+  const shiftZ = containerId === 'heart-crown' ? 0.28 : 0;
 
   if (centerpieceId === 'greeting-plaque') {
     return (
-      <group position={[0, liftY, 0]}>
+      <group position={[0, liftY, shiftZ]}>
         <GreetingJellyPlaque greetingText={greetingText} />
       </group>
     );
   }
 
   return (
-    <group position={[0, liftY, 0]}>
+    <group position={[0, liftY, shiftZ * 0.6]}>
       <FlowerBouquetCenterpiece />
     </group>
   );

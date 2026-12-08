@@ -3,9 +3,11 @@ import { Canvas, ThreeEvent, useFrame, useThree } from '@react-three/fiber';
 import {
   ContactShadows,
   Environment,
+  Html,
   Lightformer,
   OrbitControls,
 } from '@react-three/drei';
+import { CopyPlus, RefreshCw, RotateCcw, Trash2, X } from 'lucide-react';
 import * as THREE from 'three';
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
 import {
@@ -14,14 +16,22 @@ import {
   ContainerSizeId,
   ContainerTypeId,
   DessertId,
+  Language,
   PlacedItem,
 } from '../../types';
-import { clampToPlatter, getSurfaceY } from '../../data/catalog';
+import {
+  DESSERT_CATALOG,
+  DESSERT_MAP,
+  clampToPlatter,
+  getSurfaceY,
+} from '../../data/catalog';
 import { Container3D } from './ContainerModels';
 import { Centerpiece3D } from './CenterpieceModels';
 import { Dessert3D } from './DessertModels';
+import { DessertThumbnail } from '../DessertThumbnail';
 
 interface PlatterCanvasProps {
+  lang: Language;
   containerId: ContainerTypeId;
   sizeId: ContainerSizeId;
   centerpieceId: CenterpieceId;
@@ -34,6 +44,10 @@ interface PlatterCanvasProps {
   autoRotate: boolean;
   onSelectItem: (uid: string | null) => void;
   onMoveItem: (uid: string, position: [number, number, number]) => void;
+  onSwapItem: (uid: string, nextDessertId: DessertId) => void;
+  onDuplicateItem: (uid: string) => void;
+  onRotateItem: (uid: string) => void;
+  onRemoveItem: (uid: string) => void;
   onDropNewDessert: (
     dessertId: DessertId,
     position: [number, number, number]
@@ -149,19 +163,36 @@ function SceneBridge({
 }
 
 function DraggableDessertNode({
+  lang,
   item,
   itemScale,
   isSelected,
   isDragging,
   onPointerDownItem,
+  onSwapItem,
+  onDuplicateItem,
+  onRotateItem,
+  onRemoveItem,
+  onCloseMenu,
 }: {
+  lang: Language;
   item: PlacedItem;
   itemScale: number;
   isSelected: boolean;
   isDragging: boolean;
   onPointerDownItem: (e: ThreeEvent<PointerEvent>, item: PlacedItem) => void;
+  onSwapItem: (uid: string, nextDessertId: DessertId) => void;
+  onDuplicateItem: (uid: string) => void;
+  onRotateItem: (uid: string) => void;
+  onRemoveItem: (uid: string) => void;
+  onCloseMenu: () => void;
 }) {
   const [hovered, setHovered] = useState(false);
+  const [showSwapPicker, setShowSwapPicker] = useState(false);
+
+  useEffect(() => {
+    if (!isSelected) setShowSwapPicker(false);
+  }, [isSelected]);
 
   useEffect(() => {
     if (isDragging) {
@@ -215,11 +246,114 @@ function DraggableDessertNode({
 
         <Dessert3D id={item.dessertId} rotationY={item.rotationY} />
       </group>
+
+      {/* Direct floating iPadOS context menu right above the clicked 3D dessert */}
+      {isSelected && !isDragging && (
+        <Html
+          position={[0, 0.56 * itemScale + 0.1, 0]}
+          center
+          zIndexRange={[40, 0]}
+        >
+          <div
+            onPointerDown={(e) => e.stopPropagation()}
+            onClick={(e) => e.stopPropagation()}
+            className="flex flex-col items-center gap-1.5 select-none"
+          >
+            {/* Primary action bar: Change, Duplicate, Rotate, Delete */}
+            <div className="flex items-center gap-1 rounded-full border border-[#DECBD8] bg-white/95 p-1 shadow-xl backdrop-blur-md">
+              <button
+                type="button"
+                onClick={() => setShowSwapPicker((v) => !v)}
+                className={`flex h-8 items-center gap-1 rounded-full px-2.5 text-[11px] font-semibold transition active:scale-95 ${
+                  showSwapPicker
+                    ? 'bg-[#662E57] text-white'
+                    : 'bg-[#F5ECF2] text-[#662E57] hover:bg-[#EAD8E4]'
+                }`}
+              >
+                <RefreshCw className="h-3.5 w-3.5" />
+                <span>{lang === 'en' ? 'Change' : 'ប្ដូរនំ'}</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => onDuplicateItem(item.uid)}
+                className="flex h-8 items-center gap-1 rounded-full bg-[#EDF7EC] px-2.5 text-[11px] font-semibold text-[#2F8226] transition active:scale-95 hover:bg-[#DCF0DA]"
+              >
+                <CopyPlus className="h-3.5 w-3.5" />
+                <span>{lang === 'en' ? 'Duplicate' : 'ថតចម្លង'}</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => onRotateItem(item.uid)}
+                title={lang === 'en' ? 'Rotate 45°' : 'បង្វិល'}
+                className="flex h-8 w-8 items-center justify-center rounded-full text-[#662E57] transition active:scale-95 hover:bg-[#F5ECF2]"
+              >
+                <RotateCcw className="h-3.5 w-3.5" />
+              </button>
+
+              <button
+                type="button"
+                onClick={() => onRemoveItem(item.uid)}
+                title={lang === 'en' ? 'Delete' : 'លុប'}
+                className="flex h-8 w-8 items-center justify-center rounded-full bg-[#FCECE9] text-[#B3392B] transition active:scale-95 hover:bg-[#F7D7D2]"
+              >
+                <Trash2 className="h-3.5 w-3.5" />
+              </button>
+
+              <button
+                type="button"
+                onClick={onCloseMenu}
+                aria-label="Close"
+                className="flex h-7 w-7 items-center justify-center rounded-full text-[#8B7685] hover:bg-[#F5ECF2]"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            </div>
+
+            {/* Inline Swap Dessert Picker */}
+            {showSwapPicker && (
+              <div className="w-[260px] rounded-2xl border border-[#DECBD8] bg-white/96 p-2 shadow-2xl backdrop-blur-md">
+                <div className="mb-1.5 flex items-center justify-between px-1 text-[10px] font-semibold uppercase tracking-wider text-[#662E57]">
+                  <span>
+                    {lang === 'en' ? 'Swap With:' : 'ប្ដូរទៅជានំ៖'}{' '}
+                    {DESSERT_MAP[item.dessertId].name[lang]}
+                  </span>
+                </div>
+                <div className="grid grid-cols-5 gap-1.5">
+                  {DESSERT_CATALOG.map((d) => {
+                    const isCurrent = d.id === item.dessertId;
+                    return (
+                      <button
+                        key={d.id}
+                        type="button"
+                        title={d.name[lang]}
+                        onClick={() => {
+                          onSwapItem(item.uid, d.id);
+                          setShowSwapPicker(false);
+                        }}
+                        className={`flex flex-col items-center rounded-xl p-0.5 transition active:scale-95 ${
+                          isCurrent
+                            ? 'ring-2 ring-[#662E57]'
+                            : 'hover:bg-[#F5ECF2]'
+                        }`}
+                      >
+                        <DessertThumbnail id={d.id} className="h-10 w-10" />
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+          </div>
+        </Html>
+      )}
     </group>
   );
 }
 
 export const PlatterCanvas: React.FC<PlatterCanvasProps> = ({
+  lang,
   containerId,
   sizeId,
   centerpieceId,
@@ -232,6 +366,10 @@ export const PlatterCanvas: React.FC<PlatterCanvasProps> = ({
   autoRotate,
   onSelectItem,
   onMoveItem,
+  onSwapItem,
+  onDuplicateItem,
+  onRotateItem,
+  onRemoveItem,
   onDropNewDessert,
   onCanvasReady,
 }) => {
@@ -427,11 +565,17 @@ export const PlatterCanvas: React.FC<PlatterCanvasProps> = ({
           {items.map((item) => (
             <DraggableDessertNode
               key={item.uid}
+              lang={lang}
               item={item}
               itemScale={itemScale}
               isSelected={selectedUid === item.uid}
               isDragging={draggingUid === item.uid}
               onPointerDownItem={handlePointerDownItem}
+              onSwapItem={onSwapItem}
+              onDuplicateItem={onDuplicateItem}
+              onRotateItem={onRotateItem}
+              onRemoveItem={onRemoveItem}
+              onCloseMenu={() => onSelectItem(null)}
             />
           ))}
         </group>

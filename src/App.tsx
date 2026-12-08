@@ -217,22 +217,31 @@ export function App() {
     );
   };
 
-  const handleRotateSelected = () => {
-    if (!selectedUid) return;
+  const handleRotateItem = (uid: string) => {
     setItems((prev) =>
       prev.map((item) =>
-        item.uid === selectedUid
+        item.uid === uid
           ? { ...item, rotationY: item.rotationY + Math.PI / 4 }
           : item
       )
     );
   };
 
-  const handleDuplicateSelected = () => {
-    const src = items.find((i) => i.uid === selectedUid);
+  const handleSwapItem = (uid: string, nextDessertId: DessertId) => {
+    pushHistory(items);
+    setItems((prev) =>
+      prev.map((item) =>
+        item.uid === uid ? { ...item, dessertId: nextDessertId } : item
+      )
+    );
+  };
+
+  const handleDuplicateItem = (uid: string) => {
+    const src = items.find((i) => i.uid === uid);
     if (!src) return;
+    pushHistory(items);
     const [cx, cz] = clampToPlatter(
-      src.position[0] + 0.32,
+      src.position[0] + 0.34,
       src.position[2] + 0.22,
       containerId,
       sizeId
@@ -247,10 +256,22 @@ export function App() {
     setSelectedUid(copy.uid);
   };
 
+  const handleRemoveItem = (uid: string) => {
+    pushHistory(items);
+    setItems((prev) => prev.filter((item) => item.uid !== uid));
+    if (selectedUid === uid) setSelectedUid(null);
+  };
+
+  const handleRotateSelected = () => {
+    if (selectedUid) handleRotateItem(selectedUid);
+  };
+
+  const handleDuplicateSelected = () => {
+    if (selectedUid) handleDuplicateItem(selectedUid);
+  };
+
   const handleRemoveSelected = () => {
-    if (!selectedUid) return;
-    setItems((prev) => prev.filter((item) => item.uid !== selectedUid));
-    setSelectedUid(null);
+    if (selectedUid) handleRemoveItem(selectedUid);
   };
 
   const handleRemoveOneDessert = (dessertId: DessertId) => {
@@ -436,6 +457,7 @@ export function App() {
         {/* Center: Full-Height Interactive 3D Platter Stage */}
         <main className="relative flex min-h-0 flex-1 flex-col overflow-hidden bg-[#F5EFF4]">
           <PlatterCanvas
+            lang={lang}
             containerId={containerId}
             sizeId={sizeId}
             centerpieceId={centerpieceId}
@@ -448,6 +470,10 @@ export function App() {
             autoRotate={autoRotate}
             onSelectItem={setSelectedUid}
             onMoveItem={handleMoveItem}
+            onSwapItem={handleSwapItem}
+            onDuplicateItem={handleDuplicateItem}
+            onRotateItem={handleRotateItem}
+            onRemoveItem={handleRemoveItem}
             onDropNewDessert={handleDropNewDessert}
             onCanvasReady={handleCanvasReady}
           />
