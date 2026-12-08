@@ -1,0 +1,76 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    /* The Taste Khmer Dessert (ដឹថេស្ដ ខេឌី) Design System */
+    --brand-plum: #662e57;
+    --brand-plum-dark: #4e2142;
+    --brand-plum-soft: #f5ecf2;
+    --brand-pandan: #3fa334;
+    --brand-pandan-dark: #2f8226;
+    --brand-pandan-soft: #edf7ec;
+    --brand-surface: #faf6f9;
+    --brand-border: #e5d8e1;
+    --font-sans: 'Kantumruy Pro', system-ui, -apple-system, sans-serif;
+    --font-serif: 'Cormorant Garamond', 'Kantumruy Pro', Georgia, serif;
+  }
+
+  html,
+  body,
+  #root {
+    height: 100%;
+    overscroll-behavior: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background-color: var(--brand-surface);
+    color: #2b1b26;
+    overflow: hidden;
+  }
+
+  button,
+  a {
+    -webkit-touch-callout: none;
+    touch-action: manipulation;
+  }
+}
+
+.font-display {
+  font-family: var(--font-serif);
+}
+
+/* Native iPadOS / Apple Pencil touch lock for the 3D stage */
+.ipad-canvas-touch {
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.safe-top {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+.safe-bottom {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(102, 46, 87, 0.28);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(102, 46, 87, 0.52);
+}
